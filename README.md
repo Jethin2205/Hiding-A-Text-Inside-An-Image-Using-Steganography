@@ -1,104 +1,69 @@
-# Image Steganography
+# Image Steganography — Hiding Text Inside an Image
 
-## Overview
+A Python project that hides a secret text message inside an image using a
+security key, so the image looks visually unchanged but carries hidden data
+that can only be read back out with the correct key.
 
-Image steganography is the practice of hiding a secret message within an image file in such a way that only the intended recipient can detect and extract the hidden message. This project provides tools to encode and decode hidden messages in image files using various steganographic techniques.
+## How it works
 
-## Features
+The script reads an image with OpenCV and, for each character of your
+secret message, does this:
 
-- **Encode Message**: Hide a secret message within an image.
+1. Takes the character's ASCII value
+2. XORs it with the ASCII value of one character from your security key (the key repeats/cycles if it's shorter than the message)
+3. Writes that result directly into one pixel's color channel value
 
-- **Decode Message**: Extract the hidden message from an encoded image.
+To decode, the same key is used to XOR the pixel values back and rebuild
+the original characters — matching keys produce the original text; wrong
+keys fail the check and nothing is revealed.
 
-- **Support for Various Image Formats**: Works with popular image formats such as PNG and JPEG.
+This is a simple **XOR substitution cipher applied to pixel values**, not
+bit-level LSB steganography — it hides data by altering full pixel values
+rather than just their least significant bit.
 
-- **User-Friendly Interface**: Command-line interface for easy use.
+## What's in this repo
 
-## Advantages
+| File | What it is |
+|---|---|
+| `project1.ipynb` | Main notebook — encode and decode logic |
+| `Encrypt_img.jpg` | Example output — an image with hidden text embedded |
 
-Image steganography offers several advantages, making it a valuable tool in various applications. Here are some of the key benefits:
+## How to run
 
-### 1. **Data Confidentiality**
-   - **Hidden Messages**: By embedding a secret message within an image, steganography ensures that the presence of the message is not easily detectable. This adds an extra layer of security, as the message is concealed from unauthorized viewers.
+1. Open `project1.ipynb` in Jupyter Notebook
+2. **Before running:** change the image path in the code to point to an image on your own machine
+   ```python
+   x = cv2.imread(r"path\to\your\image.jpg")
+   ```
+3. Run the cell — it will prompt you for:
+   - A security key (e.g. `123`)
+   - The text you want to hide (e.g. `hello everyone`)
+4. It saves the result as `Encrypt_img.jpg`
+5. It then prompts you to extract: enter `999` to confirm, then re-enter the same security key
+6. If the key matches, it prints the hidden text back out
 
-### 2. **Data Integrity**
-   - **Tamper Detection**: Any alteration to the image can potentially corrupt the hidden message, making it possible to detect tampering. This can be useful in verifying the integrity of data during transmission.
+## Requirements
 
-### 3. **Reduced Risk of Detection**
-   - **Low Visibility**: Unlike encryption, which signals the presence of sensitive information, steganography hides the existence of the message altogether. This reduces the likelihood of the message being targeted by malicious actors.
+```
+opencv-python
+```
 
-### 4. **Versatility**
-   - **Various Formats**: Steganography can be applied to different types of media, including images, audio, and video. This flexibility allows for its use in a wide range of applications and scenarios.
+```bash
+pip install opencv-python
+```
 
-### 5. **Combining with Encryption**
-   - **Enhanced Security**: When combined with encryption, steganography can provide a double layer of security. The message can be encrypted before being embedded into the image, making it even more difficult for unauthorized parties to access the information.
+## Limitations
 
-### 6. **Secure Communication Channels**
-   - **Private Messaging**: It can be used to create secure communication channels for sensitive information exchange, such as military or diplomatic communications.
+- Encode and decode currently happen in the same run — the script keeps the key and message in memory rather than reading them back out of the image file alone
+- The image needs enough pixels to hold the whole message (one pixel channel per character)
+- No error handling yet for short security keys or oversized messages
 
+## Why this matters (cybersecurity angle)
 
+Steganography is relevant to real security work in two directions:
+- **Offense/privacy**: hiding data without drawing attention, unlike encryption which visibly looks like gibberish
+- **Defense/forensics**: understanding how data gets hidden in files helps with detecting hidden payloads during digital forensics and malware analysis
 
-## Applications
+## Note
 
-Image steganography has a wide range of applications across various fields due to its ability to securely hide information within digital images. Here are some notable applications:
-
-### 1. **Digital Watermarking**
-   - **Copyright Protection**: Embedding a watermark within digital images to protect intellectual property and prevent unauthorized use.
-   - **Ownership Verification**: Ensuring the authenticity and ownership of digital media by embedding invisible watermarks.
-
-### 2. **Confidential Communication**
-   - **Secure Messaging**: Sending hidden messages through images to ensure that communication remains confidential and protected from eavesdroppers.
-   - **Covert Operations**: Used by military and intelligence agencies for secure and covert communication.
-
-### 3. **Data Integrity Verification**
-   - **Tamper Detection**: Embedding checksums or hash values within images to detect any unauthorized alterations or tampering.
-   - **Authentication**: Verifying the integrity and authenticity of transmitted data.
-
-### 4. **Medical Imaging**
-   - **Patient Information**: Embedding patient details and medical records within medical images for secure storage and transmission.
-   - **Data Security**: Ensuring that sensitive medical information remains confidential and is only accessible to authorized personnel.
-
-### 5. **Digital Forensics**
-   - **Evidence Protection**: Embedding case information and evidence metadata within digital images to maintain the integrity of forensic evidence.
-   - **Steganalysis**: Detecting hidden information within digital media during forensic investigations.
-
-### 6. **Anti-Piracy Measures**
-   - **Piracy Detection**: Embedding unique identifiers within digital content to trace and identify sources of illegal distribution.
-   - **Content Tracking**: Monitoring the distribution and usage of digital media to combat piracy.
-
-
-## End-Users
-
-Image steganography has a diverse range of end users who utilize its capabilities for various purposes. Here are some of the key end users:
-
-### 1. **Individuals**
-   - **Privacy Enthusiasts**: People who value privacy and want to send confidential messages without arousing suspicion.
-   - **Journalists and Whistleblowers**: Individuals who need to communicate sensitive information securely without revealing their identities or intentions.
-
-### 2. **Healthcare Providers**
-   - **Medical Professionals**: Embedding patient information and medical records within images for secure storage and transmission.
-   - **Hospitals and Clinics**: Protecting sensitive medical data and ensuring only authorized personnel can access it.
-
-### 3. **Law Enforcement and Forensics**
-   - **Digital Forensics Experts**: Analyzing digital media for hidden information during investigations.
-   - **Law Enforcement Agencies**: Using steganography to protect sensitive information and maintain the integrity of evidence.
-
-### 4. **Military and Intelligence Agencies**
-   - **Covert Operations**: Conducting secure and covert communications during missions.
-   - **Data Protection**: Ensuring that sensitive information remains hidden and secure from adversaries.
-
-### 5. **Academic and Research Institutions**
-   - **Researchers**: Developing and testing new steganographic techniques and algorithms.
-   - **Educators**: Teaching concepts of data security, cryptography, and steganography through practical applications and demonstrations.
-
-### 6. **Media and Entertainment Industry**
-   - **Film and Music Producers**: Embedding copyright information to protect against piracy.
-   - **Broadcasting Companies**: Tracking and monitoring the distribution of broadcast content to prevent unauthorized use.
-
-### 7. **Government Agencies**
-   - **Secure Communication**: Ensuring confidential government communications are protected.
-   - **Document Security**: Embedding metadata in official documents to verify authenticity and prevent tampering.
-
-### 8. **Social Media Users**
-   - **Private Communication**: Sharing hidden messages within images on social media platforms for private conversations.
-   - **Content Authentication**: Verifying the authenticity of images shared on social media to combat misinformation.
+Educational project. Don't use this to hide or exfiltrate data without authorization.
